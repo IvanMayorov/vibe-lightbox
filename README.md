@@ -89,7 +89,7 @@ VibeLightbox.init({
 
 Основные: `--vibe-lightbox-bg` (фон), `--vibe-lightbox-ink` (значки, рамка активной миниатюры, полоска загрузки), `--vibe-lightbox-muted` (счётчик), `--vibe-lightbox-btn-bg`, `--vibe-lightbox-btn-hover-bg`, `--vibe-lightbox-btn-hover-ink`, `--vibe-lightbox-btn-size`, `--vibe-lightbox-thumb`, `--vibe-lightbox-radius`, `--vibe-lightbox-pad` (поля вокруг фото), `--vibe-lightbox-z`, `--vibe-lightbox-font`. Полный список — в начале `vibe-lightbox.css`.
 
-Пока окно открыто, у `<html>` класс `vibe-lightbox-lock` (`overflow: hidden`): страница под окном не прокручивается.
+Пока окно открыто, у `<html>` класс `vibe-lightbox-lock` (`overflow: hidden`): страница под окном не прокручивается. Если полоса прокрутки страницы занимает место (мышь, Windows, своя `::-webkit-scrollbar`), на это время её место остаётся пустым (`scrollbar-gutter: stable`, в старых браузерах — отступ справа): страница не сдвигается вбок ни при открытии, ни при закрытии.
 
 ## Браузеры
 

@@ -127,6 +127,34 @@
 
 	// ---------- Opening and closing ----------
 
+	// The page under the viewer does not scroll (html.vibe-lightbox-lock, overflow: hidden). Hiding the page's scrollbar
+	// would widen the page by its width and shift everything sideways, and back on close; so when the page has a scrollbar
+	// that takes up room (a mouse, Windows, a styled ::-webkit-scrollbar), its place is kept empty while the viewer is up.
+	// Overlay scrollbars (macOS, phones) take no room and need nothing.
+	var gapKept = null; // null — nothing kept; 'gutter' — scrollbar-gutter set; otherwise the page's own padding-right to put back
+	function lockPage() {
+		var html = document.documentElement;
+		var gap = innerWidth - html.clientWidth;
+		gapKept = null;
+		if (gap > 0) {
+			if (window.CSS && CSS.supports && CSS.supports('scrollbar-gutter', 'stable')) {
+				gapKept = 'gutter';
+				html.style.scrollbarGutter = 'stable';
+			} else {
+				gapKept = html.style.paddingRight;
+				html.style.paddingRight = (parseFloat(getComputedStyle(html).paddingRight) || 0) + gap + 'px';
+			}
+		}
+		html.classList.add('vibe-lightbox-lock');
+	}
+	function unlockPage() {
+		var html = document.documentElement;
+		html.classList.remove('vibe-lightbox-lock');
+		if (gapKept === 'gutter') html.style.removeProperty('scrollbar-gutter');
+		else if (gapKept !== null) html.style.paddingRight = gapKept;
+		gapKept = null;
+	}
+
 	function open(name, start, animate) {
 		if (opened) return;
 		var list = groupLinks(name);
@@ -171,7 +199,7 @@
 		}) : [];
 		box.classList.toggle('vibe-lightbox_single', links.length < 2);
 
-		document.documentElement.classList.add('vibe-lightbox-lock');
+		lockPage();
 		box.classList.add('is-open');
 		slides.forEach(fit);
 		stack();
@@ -255,7 +283,7 @@
 			zoom = { scale: 1, x: 0, y: 0 };
 			shown = { scale: 1, x: 0, y: 0 };
 			box.classList.remove('is-open', 'is-closing', 'is-zoomable', 'is-zoomed', 'is-busy', 'is-grabbing');
-			document.documentElement.classList.remove('vibe-lightbox-lock');
+			unlockPage();
 			track.innerHTML = '';
 			opened = false;
 			closing = false;
@@ -1032,7 +1060,7 @@
 			if (opened) {
 				opened = false;
 				closing = false;
-				document.documentElement.classList.remove('vibe-lightbox-lock');
+				unlockPage();
 			}
 			stopAnim();
 			cancelAnimationFrame(curtainAnim);
