@@ -111,6 +111,7 @@
 		stage.addEventListener('pointermove', move);
 		stage.addEventListener('pointerup', up);
 		stage.addEventListener('pointercancel', up);
+		stage.addEventListener('lostpointercapture', lostCapture);
 		stage.addEventListener('wheel', wheel, { passive: false });
 		// Safari on iPhone does not always respect touch-action: a pinch zoomed the page as well and the photo jittered
 		// between the two zooms. Touches and gestures inside the viewer are taken from the browser; pointer events do the rest.
@@ -841,6 +842,25 @@
 			draw(slides[index].img, { scale: 1, x: 0, y: dy });
 			box.style.setProperty('--vibe-lightbox-fade', Math.max(0, 1 - Math.abs(dy) / 400));
 		}
+	}
+
+	function lostCapture(e) {
+		if (e.pointerType !== 'mouse' || !pointers[e.pointerId] || !gesture) return;
+		var g = gesture;
+		// macOS Chrome can report a released mouse through lostpointercapture without pointerup,
+		// sometimes without a final move. Complete only a recognized swipe, never a click.
+		if (e.buttons === 0 && (g.type === 'swipe' ||
+			(!g.moved && zoom.scale <= 1 && Math.abs(e.clientX - g.x) >= 6))) {
+			g.type = 'swipe';
+			g.moved = true;
+			up(e);
+			return;
+		}
+		delete pointers[e.pointerId];
+		gesture = null;
+		box.classList.remove('is-grabbing');
+		if (g.type === 'swipe') cancelSwipe();
+		else if (g.type === 'pan') settle(g.mx, g.my);
 	}
 
 	function up(e) {
